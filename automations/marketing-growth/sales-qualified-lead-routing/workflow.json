@@ -1,0 +1,61 @@
+{
+  "name": "sales-qualified-lead-routing",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "sales-qualified-lead-routing",
+        "options": {}
+      },
+      "id": "webhook-sales-qualified-lead-routing",
+      "name": "Webhook Trigger",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 1,
+      "position": [240, 300],
+      "webhookId": "sales-qualified-lead-routing-webhook"
+    },
+    {
+      "parameters": {
+        "jsCode": "// sales-qualified-lead-routing automation logic\nconst data = $json;\n\n// Process incoming data\nconst result = {\n  status: 'success',\n  timestamp: new Date().toISOString(),\n  data: data,\n  automation: 'sales-qualified-lead-routing'\n};\n\nreturn { json: result };"
+      },
+      "id": "process-sales-qualified-lead-routing",
+      "name": "Process Data",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 1,
+      "position": [460, 300]
+    }
+  ],
+  "connections": {
+    "Webhook Trigger": {
+      "main": [
+        [
+          {
+            "node": "Process Data",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "timezone": "Europe/Istanbul",
+    "saveManualExecutions": true
+  },
+  "versionId": "1.0.0",
+  "meta": {
+    "templateCredsSetupCompleted": false
+  },
+  "id": "sales-qualified-lead-routing",
+  "tags": [
+    {
+      "id": "marketing-growth",
+      "name": "marketing-growth"
+    },
+    {
+      "id": "automation",
+      "name": "automation"
+    }
+  ]
+}

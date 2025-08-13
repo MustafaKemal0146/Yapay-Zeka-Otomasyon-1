@@ -1,0 +1,61 @@
+{
+  "name": "workflow-performance-monitor",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "workflow-performance-monitor",
+        "options": {}
+      },
+      "id": "webhook-workflow-performance-monitor",
+      "name": "Webhook Trigger",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 1,
+      "position": [240, 300],
+      "webhookId": "workflow-performance-monitor-webhook"
+    },
+    {
+      "parameters": {
+        "jsCode": "// workflow-performance-monitor automation logic\nconst data = $json;\n\n// Process incoming data\nconst result = {\n  status: 'success',\n  timestamp: new Date().toISOString(),\n  data: data,\n  automation: 'workflow-performance-monitor'\n};\n\nreturn { json: result };"
+      },
+      "id": "process-workflow-performance-monitor",
+      "name": "Process Data",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 1,
+      "position": [460, 300]
+    }
+  ],
+  "connections": {
+    "Webhook Trigger": {
+      "main": [
+        [
+          {
+            "node": "Process Data",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "timezone": "Europe/Istanbul",
+    "saveManualExecutions": true
+  },
+  "versionId": "1.0.0",
+  "meta": {
+    "templateCredsSetupCompleted": false
+  },
+  "id": "workflow-performance-monitor",
+  "tags": [
+    {
+      "id": "business-workflow",
+      "name": "business-workflow"
+    },
+    {
+      "id": "automation",
+      "name": "automation"
+    }
+  ]
+}

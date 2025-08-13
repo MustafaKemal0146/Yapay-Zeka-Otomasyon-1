@@ -1,0 +1,30 @@
+{
+  "name": "market-research-automation",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "market-research-automation",
+        "options": {}
+      },
+      "id": "webhook-market-research-automation",
+      "name": "Webhook Trigger",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 1,
+      "position": [240, 300]
+    }
+  ],
+  "connections": {},
+  "active": true,
+  "settings": {
+    "timezone": "Europe/Istanbul"
+  },
+  "versionId": "1.0.0",
+  "id": "market-research-automation",
+  "tags": [
+    {
+      "id": "marketing",
+      "name": "marketing"
+    }
+  ]
+}

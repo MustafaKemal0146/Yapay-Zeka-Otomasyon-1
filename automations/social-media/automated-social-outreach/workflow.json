@@ -1,0 +1,61 @@
+{
+  "name": "automated-social-outreach",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "automated-social-outreach",
+        "options": {}
+      },
+      "id": "webhook-automated-social-outreach",
+      "name": "Webhook Trigger",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 1,
+      "position": [240, 300],
+      "webhookId": "automated-social-outreach-webhook"
+    },
+    {
+      "parameters": {
+        "jsCode": "// automated-social-outreach automation logic\nconst data = $json;\n\n// Process incoming data\nconst result = {\n  status: 'success',\n  timestamp: new Date().toISOString(),\n  data: data,\n  automation: 'automated-social-outreach'\n};\n\nreturn { json: result };"
+      },
+      "id": "process-automated-social-outreach",
+      "name": "Process Data",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 1,
+      "position": [460, 300]
+    }
+  ],
+  "connections": {
+    "Webhook Trigger": {
+      "main": [
+        [
+          {
+            "node": "Process Data",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "timezone": "Europe/Istanbul",
+    "saveManualExecutions": true
+  },
+  "versionId": "1.0.0",
+  "meta": {
+    "templateCredsSetupCompleted": false
+  },
+  "id": "automated-social-outreach",
+  "tags": [
+    {
+      "id": "social-media",
+      "name": "social-media"
+    },
+    {
+      "id": "automation",
+      "name": "automation"
+    }
+  ]
+}

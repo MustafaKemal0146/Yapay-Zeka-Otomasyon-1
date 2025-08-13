@@ -1,0 +1,61 @@
+{
+  "name": "win-loss-analysis-automation",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "win-loss-analysis-automation",
+        "options": {}
+      },
+      "id": "webhook-win-loss-analysis-automation",
+      "name": "Webhook Trigger",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 1,
+      "position": [240, 300],
+      "webhookId": "win-loss-analysis-automation-webhook"
+    },
+    {
+      "parameters": {
+        "jsCode": "// win-loss-analysis-automation automation logic\nconst data = $json;\n\n// Process incoming data\nconst result = {\n  status: 'success',\n  timestamp: new Date().toISOString(),\n  data: data,\n  automation: 'win-loss-analysis-automation'\n};\n\nreturn { json: result };"
+      },
+      "id": "process-win-loss-analysis-automation",
+      "name": "Process Data",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 1,
+      "position": [460, 300]
+    }
+  ],
+  "connections": {
+    "Webhook Trigger": {
+      "main": [
+        [
+          {
+            "node": "Process Data",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "timezone": "Europe/Istanbul",
+    "saveManualExecutions": true
+  },
+  "versionId": "1.0.0",
+  "meta": {
+    "templateCredsSetupCompleted": false
+  },
+  "id": "win-loss-analysis-automation",
+  "tags": [
+    {
+      "id": "marketing-growth",
+      "name": "marketing-growth"
+    },
+    {
+      "id": "automation",
+      "name": "automation"
+    }
+  ]
+}

@@ -1,0 +1,61 @@
+{
+  "name": "document-collaboration-hub",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "document-collaboration-hub",
+        "options": {}
+      },
+      "id": "webhook-document-collaboration-hub",
+      "name": "Webhook Trigger",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 1,
+      "position": [240, 300],
+      "webhookId": "document-collaboration-hub-webhook"
+    },
+    {
+      "parameters": {
+        "jsCode": "// document-collaboration-hub automation logic\nconst data = $json;\n\n// Process incoming data\nconst result = {\n  status: 'success',\n  timestamp: new Date().toISOString(),\n  data: data,\n  automation: 'document-collaboration-hub'\n};\n\nreturn { json: result };"
+      },
+      "id": "process-document-collaboration-hub",
+      "name": "Process Data",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 1,
+      "position": [460, 300]
+    }
+  ],
+  "connections": {
+    "Webhook Trigger": {
+      "main": [
+        [
+          {
+            "node": "Process Data",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "timezone": "Europe/Istanbul",
+    "saveManualExecutions": true
+  },
+  "versionId": "1.0.0",
+  "meta": {
+    "templateCredsSetupCompleted": false
+  },
+  "id": "document-collaboration-hub",
+  "tags": [
+    {
+      "id": "business-workflow",
+      "name": "business-workflow"
+    },
+    {
+      "id": "automation",
+      "name": "automation"
+    }
+  ]
+}

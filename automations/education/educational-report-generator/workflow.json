@@ -1,0 +1,61 @@
+{
+  "name": "educational-report-generator",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "educational-report-generator",
+        "options": {}
+      },
+      "id": "webhook-educational-report-generator",
+      "name": "Webhook Trigger",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 1,
+      "position": [240, 300],
+      "webhookId": "educational-report-generator-webhook"
+    },
+    {
+      "parameters": {
+        "jsCode": "// educational-report-generator automation logic\nconst data = $json;\n\n// Process incoming data\nconst result = {\n  status: 'success',\n  timestamp: new Date().toISOString(),\n  data: data,\n  automation: 'educational-report-generator'\n};\n\nreturn { json: result };"
+      },
+      "id": "process-educational-report-generator",
+      "name": "Process Data",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 1,
+      "position": [460, 300]
+    }
+  ],
+  "connections": {
+    "Webhook Trigger": {
+      "main": [
+        [
+          {
+            "node": "Process Data",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "timezone": "Europe/Istanbul",
+    "saveManualExecutions": true
+  },
+  "versionId": "1.0.0",
+  "meta": {
+    "templateCredsSetupCompleted": false
+  },
+  "id": "educational-report-generator",
+  "tags": [
+    {
+      "id": "education",
+      "name": "education"
+    },
+    {
+      "id": "automation",
+      "name": "automation"
+    }
+  ]
+}

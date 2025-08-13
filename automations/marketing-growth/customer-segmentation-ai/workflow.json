@@ -1,0 +1,61 @@
+{
+  "name": "customer-segmentation-ai",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "customer-segmentation-ai",
+        "options": {}
+      },
+      "id": "webhook-customer-segmentation-ai",
+      "name": "Webhook Trigger",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 1,
+      "position": [240, 300],
+      "webhookId": "customer-segmentation-ai-webhook"
+    },
+    {
+      "parameters": {
+        "jsCode": "// customer-segmentation-ai automation logic\nconst data = $json;\n\n// Process incoming data\nconst result = {\n  status: 'success',\n  timestamp: new Date().toISOString(),\n  data: data,\n  automation: 'customer-segmentation-ai'\n};\n\nreturn { json: result };"
+      },
+      "id": "process-customer-segmentation-ai",
+      "name": "Process Data",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 1,
+      "position": [460, 300]
+    }
+  ],
+  "connections": {
+    "Webhook Trigger": {
+      "main": [
+        [
+          {
+            "node": "Process Data",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "timezone": "Europe/Istanbul",
+    "saveManualExecutions": true
+  },
+  "versionId": "1.0.0",
+  "meta": {
+    "templateCredsSetupCompleted": false
+  },
+  "id": "customer-segmentation-ai",
+  "tags": [
+    {
+      "id": "marketing-growth",
+      "name": "marketing-growth"
+    },
+    {
+      "id": "automation",
+      "name": "automation"
+    }
+  ]
+}

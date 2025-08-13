@@ -1,0 +1,61 @@
+{
+  "name": "business-reporting-engine",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "business-reporting-engine",
+        "options": {}
+      },
+      "id": "webhook-business-reporting-engine",
+      "name": "Webhook Trigger",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 1,
+      "position": [240, 300],
+      "webhookId": "business-reporting-engine-webhook"
+    },
+    {
+      "parameters": {
+        "jsCode": "// business-reporting-engine automation logic\nconst data = $json;\n\n// Process incoming data\nconst result = {\n  status: 'success',\n  timestamp: new Date().toISOString(),\n  data: data,\n  automation: 'business-reporting-engine'\n};\n\nreturn { json: result };"
+      },
+      "id": "process-business-reporting-engine",
+      "name": "Process Data",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 1,
+      "position": [460, 300]
+    }
+  ],
+  "connections": {
+    "Webhook Trigger": {
+      "main": [
+        [
+          {
+            "node": "Process Data",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "timezone": "Europe/Istanbul",
+    "saveManualExecutions": true
+  },
+  "versionId": "1.0.0",
+  "meta": {
+    "templateCredsSetupCompleted": false
+  },
+  "id": "business-reporting-engine",
+  "tags": [
+    {
+      "id": "business-workflow",
+      "name": "business-workflow"
+    },
+    {
+      "id": "automation",
+      "name": "automation"
+    }
+  ]
+}

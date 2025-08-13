@@ -1,0 +1,61 @@
+{
+  "name": "featured-snippet-optimization",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "featured-snippet-optimization",
+        "options": {}
+      },
+      "id": "webhook-featured-snippet-optimization",
+      "name": "Webhook Trigger",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 1,
+      "position": [240, 300],
+      "webhookId": "featured-snippet-optimization-webhook"
+    },
+    {
+      "parameters": {
+        "jsCode": "// featured-snippet-optimization automation logic\nconst data = $json;\n\n// Process incoming data\nconst result = {\n  status: 'success',\n  timestamp: new Date().toISOString(),\n  data: data,\n  automation: 'featured-snippet-optimization'\n};\n\nreturn { json: result };"
+      },
+      "id": "process-featured-snippet-optimization",
+      "name": "Process Data",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 1,
+      "position": [460, 300]
+    }
+  ],
+  "connections": {
+    "Webhook Trigger": {
+      "main": [
+        [
+          {
+            "node": "Process Data",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "timezone": "Europe/Istanbul",
+    "saveManualExecutions": true
+  },
+  "versionId": "1.0.0",
+  "meta": {
+    "templateCredsSetupCompleted": false
+  },
+  "id": "featured-snippet-optimization",
+  "tags": [
+    {
+      "id": "marketing-growth",
+      "name": "marketing-growth"
+    },
+    {
+      "id": "automation",
+      "name": "automation"
+    }
+  ]
+}

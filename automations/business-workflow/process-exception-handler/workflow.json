@@ -1,0 +1,61 @@
+{
+  "name": "process-exception-handler",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "process-exception-handler",
+        "options": {}
+      },
+      "id": "webhook-process-exception-handler",
+      "name": "Webhook Trigger",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 1,
+      "position": [240, 300],
+      "webhookId": "process-exception-handler-webhook"
+    },
+    {
+      "parameters": {
+        "jsCode": "// process-exception-handler automation logic\nconst data = $json;\n\n// Process incoming data\nconst result = {\n  status: 'success',\n  timestamp: new Date().toISOString(),\n  data: data,\n  automation: 'process-exception-handler'\n};\n\nreturn { json: result };"
+      },
+      "id": "process-process-exception-handler",
+      "name": "Process Data",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 1,
+      "position": [460, 300]
+    }
+  ],
+  "connections": {
+    "Webhook Trigger": {
+      "main": [
+        [
+          {
+            "node": "Process Data",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "timezone": "Europe/Istanbul",
+    "saveManualExecutions": true
+  },
+  "versionId": "1.0.0",
+  "meta": {
+    "templateCredsSetupCompleted": false
+  },
+  "id": "process-exception-handler",
+  "tags": [
+    {
+      "id": "business-workflow",
+      "name": "business-workflow"
+    },
+    {
+      "id": "automation",
+      "name": "automation"
+    }
+  ]
+}

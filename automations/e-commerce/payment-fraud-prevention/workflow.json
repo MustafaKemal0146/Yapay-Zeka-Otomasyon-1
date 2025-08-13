@@ -1,0 +1,61 @@
+{
+  "name": "payment-fraud-prevention",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "payment-fraud-prevention",
+        "options": {}
+      },
+      "id": "webhook-payment-fraud-prevention",
+      "name": "Webhook Trigger",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 1,
+      "position": [240, 300],
+      "webhookId": "payment-fraud-prevention-webhook"
+    },
+    {
+      "parameters": {
+        "jsCode": "// payment-fraud-prevention automation logic\nconst data = $json;\n\n// Process incoming data\nconst result = {\n  status: 'success',\n  timestamp: new Date().toISOString(),\n  data: data,\n  automation: 'payment-fraud-prevention'\n};\n\nreturn { json: result };"
+      },
+      "id": "process-payment-fraud-prevention",
+      "name": "Process Data",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 1,
+      "position": [460, 300]
+    }
+  ],
+  "connections": {
+    "Webhook Trigger": {
+      "main": [
+        [
+          {
+            "node": "Process Data",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "timezone": "Europe/Istanbul",
+    "saveManualExecutions": true
+  },
+  "versionId": "1.0.0",
+  "meta": {
+    "templateCredsSetupCompleted": false
+  },
+  "id": "payment-fraud-prevention",
+  "tags": [
+    {
+      "id": "e-commerce",
+      "name": "e-commerce"
+    },
+    {
+      "id": "automation",
+      "name": "automation"
+    }
+  ]
+}

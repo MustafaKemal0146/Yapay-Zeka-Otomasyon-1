@@ -1,0 +1,61 @@
+{
+  "name": "real-estate-investment-analyzer",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "real-estate-investment-analyzer",
+        "options": {}
+      },
+      "id": "webhook-real-estate-investment-analyzer",
+      "name": "Webhook Trigger",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 1,
+      "position": [240, 300],
+      "webhookId": "real-estate-investment-analyzer-webhook"
+    },
+    {
+      "parameters": {
+        "jsCode": "// real-estate-investment-analyzer automation logic\nconst data = $json;\n\n// Process incoming data\nconst result = {\n  status: 'success',\n  timestamp: new Date().toISOString(),\n  data: data,\n  automation: 'real-estate-investment-analyzer'\n};\n\nreturn { json: result };"
+      },
+      "id": "process-real-estate-investment-analyzer",
+      "name": "Process Data",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 1,
+      "position": [460, 300]
+    }
+  ],
+  "connections": {
+    "Webhook Trigger": {
+      "main": [
+        [
+          {
+            "node": "Process Data",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "timezone": "Europe/Istanbul",
+    "saveManualExecutions": true
+  },
+  "versionId": "1.0.0",
+  "meta": {
+    "templateCredsSetupCompleted": false
+  },
+  "id": "real-estate-investment-analyzer",
+  "tags": [
+    {
+      "id": "finance-crypto",
+      "name": "finance-crypto"
+    },
+    {
+      "id": "automation",
+      "name": "automation"
+    }
+  ]
+}

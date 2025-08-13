@@ -1,0 +1,30 @@
+{
+  "name": "referral-program-automation",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "referral-program-automation",
+        "options": {}
+      },
+      "id": "webhook-referral-program-automation",
+      "name": "Webhook Trigger",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 1,
+      "position": [240, 300]
+    }
+  ],
+  "connections": {},
+  "active": true,
+  "settings": {
+    "timezone": "Europe/Istanbul"
+  },
+  "versionId": "1.0.0",
+  "id": "referral-program-automation",
+  "tags": [
+    {
+      "id": "marketing",
+      "name": "marketing"
+    }
+  ]
+}

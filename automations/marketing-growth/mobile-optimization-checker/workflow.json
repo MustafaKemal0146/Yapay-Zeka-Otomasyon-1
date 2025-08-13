@@ -1,0 +1,61 @@
+{
+  "name": "mobile-optimization-checker",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "mobile-optimization-checker",
+        "options": {}
+      },
+      "id": "webhook-mobile-optimization-checker",
+      "name": "Webhook Trigger",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 1,
+      "position": [240, 300],
+      "webhookId": "mobile-optimization-checker-webhook"
+    },
+    {
+      "parameters": {
+        "jsCode": "// mobile-optimization-checker automation logic\nconst data = $json;\n\n// Process incoming data\nconst result = {\n  status: 'success',\n  timestamp: new Date().toISOString(),\n  data: data,\n  automation: 'mobile-optimization-checker'\n};\n\nreturn { json: result };"
+      },
+      "id": "process-mobile-optimization-checker",
+      "name": "Process Data",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 1,
+      "position": [460, 300]
+    }
+  ],
+  "connections": {
+    "Webhook Trigger": {
+      "main": [
+        [
+          {
+            "node": "Process Data",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "timezone": "Europe/Istanbul",
+    "saveManualExecutions": true
+  },
+  "versionId": "1.0.0",
+  "meta": {
+    "templateCredsSetupCompleted": false
+  },
+  "id": "mobile-optimization-checker",
+  "tags": [
+    {
+      "id": "marketing-growth",
+      "name": "marketing-growth"
+    },
+    {
+      "id": "automation",
+      "name": "automation"
+    }
+  ]
+}

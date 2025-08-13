@@ -1,0 +1,61 @@
+{
+  "name": "travel-booking-automation",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "travel-booking-automation",
+        "options": {}
+      },
+      "id": "webhook-travel-booking-automation",
+      "name": "Webhook Trigger",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 1,
+      "position": [240, 300],
+      "webhookId": "travel-booking-automation-webhook"
+    },
+    {
+      "parameters": {
+        "jsCode": "// travel-booking-automation automation logic\nconst data = $json;\n\n// Process incoming data\nconst result = {\n  status: 'success',\n  timestamp: new Date().toISOString(),\n  data: data,\n  automation: 'travel-booking-automation'\n};\n\nreturn { json: result };"
+      },
+      "id": "process-travel-booking-automation",
+      "name": "Process Data",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 1,
+      "position": [460, 300]
+    }
+  ],
+  "connections": {
+    "Webhook Trigger": {
+      "main": [
+        [
+          {
+            "node": "Process Data",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "timezone": "Europe/Istanbul",
+    "saveManualExecutions": true
+  },
+  "versionId": "1.0.0",
+  "meta": {
+    "templateCredsSetupCompleted": false
+  },
+  "id": "travel-booking-automation",
+  "tags": [
+    {
+      "id": "business-workflow",
+      "name": "business-workflow"
+    },
+    {
+      "id": "automation",
+      "name": "automation"
+    }
+  ]
+}

@@ -1,0 +1,61 @@
+{
+  "name": "warehouse-management-system",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "warehouse-management-system",
+        "options": {}
+      },
+      "id": "webhook-warehouse-management-system",
+      "name": "Webhook Trigger",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 1,
+      "position": [240, 300],
+      "webhookId": "warehouse-management-system-webhook"
+    },
+    {
+      "parameters": {
+        "jsCode": "// warehouse-management-system automation logic\nconst data = $json;\n\n// Process incoming data\nconst result = {\n  status: 'success',\n  timestamp: new Date().toISOString(),\n  data: data,\n  automation: 'warehouse-management-system'\n};\n\nreturn { json: result };"
+      },
+      "id": "process-warehouse-management-system",
+      "name": "Process Data",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 1,
+      "position": [460, 300]
+    }
+  ],
+  "connections": {
+    "Webhook Trigger": {
+      "main": [
+        [
+          {
+            "node": "Process Data",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "timezone": "Europe/Istanbul",
+    "saveManualExecutions": true
+  },
+  "versionId": "1.0.0",
+  "meta": {
+    "templateCredsSetupCompleted": false
+  },
+  "id": "warehouse-management-system",
+  "tags": [
+    {
+      "id": "e-commerce",
+      "name": "e-commerce"
+    },
+    {
+      "id": "automation",
+      "name": "automation"
+    }
+  ]
+}

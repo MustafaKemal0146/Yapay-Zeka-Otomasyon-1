@@ -1,0 +1,61 @@
+{
+  "name": "youtube-analytics-dashboard",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "youtube-analytics-dashboard",
+        "options": {}
+      },
+      "id": "webhook-youtube-analytics-dashboard",
+      "name": "Webhook Trigger",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 1,
+      "position": [240, 300],
+      "webhookId": "youtube-analytics-dashboard-webhook"
+    },
+    {
+      "parameters": {
+        "jsCode": "// youtube-analytics-dashboard automation logic\nconst data = $json;\n\n// Process incoming data\nconst result = {\n  status: 'success',\n  timestamp: new Date().toISOString(),\n  data: data,\n  automation: 'youtube-analytics-dashboard'\n};\n\nreturn { json: result };"
+      },
+      "id": "process-youtube-analytics-dashboard",
+      "name": "Process Data",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 1,
+      "position": [460, 300]
+    }
+  ],
+  "connections": {
+    "Webhook Trigger": {
+      "main": [
+        [
+          {
+            "node": "Process Data",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "timezone": "Europe/Istanbul",
+    "saveManualExecutions": true
+  },
+  "versionId": "1.0.0",
+  "meta": {
+    "templateCredsSetupCompleted": false
+  },
+  "id": "youtube-analytics-dashboard",
+  "tags": [
+    {
+      "id": "social-media",
+      "name": "social-media"
+    },
+    {
+      "id": "automation",
+      "name": "automation"
+    }
+  ]
+}

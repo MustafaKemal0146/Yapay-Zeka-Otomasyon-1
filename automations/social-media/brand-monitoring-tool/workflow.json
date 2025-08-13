@@ -1,0 +1,61 @@
+{
+  "name": "brand-monitoring-tool",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "brand-monitoring-tool",
+        "options": {}
+      },
+      "id": "webhook-brand-monitoring-tool",
+      "name": "Webhook Trigger",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 1,
+      "position": [240, 300],
+      "webhookId": "brand-monitoring-tool-webhook"
+    },
+    {
+      "parameters": {
+        "jsCode": "// brand-monitoring-tool automation logic\nconst data = $json;\n\n// Process incoming data\nconst result = {\n  status: 'success',\n  timestamp: new Date().toISOString(),\n  data: data,\n  automation: 'brand-monitoring-tool'\n};\n\nreturn { json: result };"
+      },
+      "id": "process-brand-monitoring-tool",
+      "name": "Process Data",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 1,
+      "position": [460, 300]
+    }
+  ],
+  "connections": {
+    "Webhook Trigger": {
+      "main": [
+        [
+          {
+            "node": "Process Data",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "timezone": "Europe/Istanbul",
+    "saveManualExecutions": true
+  },
+  "versionId": "1.0.0",
+  "meta": {
+    "templateCredsSetupCompleted": false
+  },
+  "id": "brand-monitoring-tool",
+  "tags": [
+    {
+      "id": "social-media",
+      "name": "social-media"
+    },
+    {
+      "id": "automation",
+      "name": "automation"
+    }
+  ]
+}

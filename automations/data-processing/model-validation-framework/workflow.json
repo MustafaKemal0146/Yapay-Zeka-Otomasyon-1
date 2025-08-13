@@ -1,0 +1,61 @@
+{
+  "name": "model-validation-framework",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "model-validation-framework",
+        "options": {}
+      },
+      "id": "webhook-model-validation-framework",
+      "name": "Webhook Trigger",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 1,
+      "position": [240, 300],
+      "webhookId": "model-validation-framework-webhook"
+    },
+    {
+      "parameters": {
+        "jsCode": "// model-validation-framework automation logic\nconst data = $json;\n\n// Process incoming data\nconst result = {\n  status: 'success',\n  timestamp: new Date().toISOString(),\n  data: data,\n  automation: 'model-validation-framework'\n};\n\nreturn { json: result };"
+      },
+      "id": "process-model-validation-framework",
+      "name": "Process Data",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 1,
+      "position": [460, 300]
+    }
+  ],
+  "connections": {
+    "Webhook Trigger": {
+      "main": [
+        [
+          {
+            "node": "Process Data",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "timezone": "Europe/Istanbul",
+    "saveManualExecutions": true
+  },
+  "versionId": "1.0.0",
+  "meta": {
+    "templateCredsSetupCompleted": false
+  },
+  "id": "model-validation-framework",
+  "tags": [
+    {
+      "id": "data-processing",
+      "name": "data-processing"
+    },
+    {
+      "id": "automation",
+      "name": "automation"
+    }
+  ]
+}

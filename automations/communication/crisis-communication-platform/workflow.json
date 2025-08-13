@@ -1,0 +1,61 @@
+{
+  "name": "crisis-communication-platform",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "crisis-communication-platform",
+        "options": {}
+      },
+      "id": "webhook-crisis-communication-platform",
+      "name": "Webhook Trigger",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 1,
+      "position": [240, 300],
+      "webhookId": "crisis-communication-platform-webhook"
+    },
+    {
+      "parameters": {
+        "jsCode": "// crisis-communication-platform automation logic\nconst data = $json;\n\n// Process incoming data\nconst result = {\n  status: 'success',\n  timestamp: new Date().toISOString(),\n  data: data,\n  automation: 'crisis-communication-platform'\n};\n\nreturn { json: result };"
+      },
+      "id": "process-crisis-communication-platform",
+      "name": "Process Data",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 1,
+      "position": [460, 300]
+    }
+  ],
+  "connections": {
+    "Webhook Trigger": {
+      "main": [
+        [
+          {
+            "node": "Process Data",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "timezone": "Europe/Istanbul",
+    "saveManualExecutions": true
+  },
+  "versionId": "1.0.0",
+  "meta": {
+    "templateCredsSetupCompleted": false
+  },
+  "id": "crisis-communication-platform",
+  "tags": [
+    {
+      "id": "communication",
+      "name": "communication"
+    },
+    {
+      "id": "automation",
+      "name": "automation"
+    }
+  ]
+}

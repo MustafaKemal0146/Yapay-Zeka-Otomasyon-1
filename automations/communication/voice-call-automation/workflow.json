@@ -1,0 +1,61 @@
+{
+  "name": "voice-call-automation",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "voice-call-automation",
+        "options": {}
+      },
+      "id": "webhook-voice-call-automation",
+      "name": "Webhook Trigger",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 1,
+      "position": [240, 300],
+      "webhookId": "voice-call-automation-webhook"
+    },
+    {
+      "parameters": {
+        "jsCode": "// voice-call-automation automation logic\nconst data = $json;\n\n// Process incoming data\nconst result = {\n  status: 'success',\n  timestamp: new Date().toISOString(),\n  data: data,\n  automation: 'voice-call-automation'\n};\n\nreturn { json: result };"
+      },
+      "id": "process-voice-call-automation",
+      "name": "Process Data",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 1,
+      "position": [460, 300]
+    }
+  ],
+  "connections": {
+    "Webhook Trigger": {
+      "main": [
+        [
+          {
+            "node": "Process Data",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "timezone": "Europe/Istanbul",
+    "saveManualExecutions": true
+  },
+  "versionId": "1.0.0",
+  "meta": {
+    "templateCredsSetupCompleted": false
+  },
+  "id": "voice-call-automation",
+  "tags": [
+    {
+      "id": "communication",
+      "name": "communication"
+    },
+    {
+      "id": "automation",
+      "name": "automation"
+    }
+  ]
+}

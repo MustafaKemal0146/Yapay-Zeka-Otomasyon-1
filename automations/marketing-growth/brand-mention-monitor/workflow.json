@@ -1,0 +1,30 @@
+{
+  "name": "brand-mention-monitor",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "brand-mention-monitor",
+        "options": {}
+      },
+      "id": "webhook-brand-mention-monitor",
+      "name": "Webhook Trigger",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 1,
+      "position": [240, 300]
+    }
+  ],
+  "connections": {},
+  "active": true,
+  "settings": {
+    "timezone": "Europe/Istanbul"
+  },
+  "versionId": "1.0.0",
+  "id": "brand-mention-monitor",
+  "tags": [
+    {
+      "id": "marketing",
+      "name": "marketing"
+    }
+  ]
+}

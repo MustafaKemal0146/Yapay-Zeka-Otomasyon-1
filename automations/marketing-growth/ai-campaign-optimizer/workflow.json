@@ -1,0 +1,30 @@
+{
+  "name": "ai-campaign-optimizer",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "ai-campaign-optimizer",
+        "options": {}
+      },
+      "id": "webhook-ai-campaign-optimizer",
+      "name": "Webhook Trigger",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 1,
+      "position": [240, 300]
+    }
+  ],
+  "connections": {},
+  "active": true,
+  "settings": {
+    "timezone": "Europe/Istanbul"
+  },
+  "versionId": "1.0.0",
+  "id": "ai-campaign-optimizer",
+  "tags": [
+    {
+      "id": "marketing",
+      "name": "marketing"
+    }
+  ]
+}

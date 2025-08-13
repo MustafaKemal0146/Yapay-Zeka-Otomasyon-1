@@ -1,0 +1,602 @@
+{
+  "name": "Multi-Platform Project Sync",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "project-sync",
+        "options": {}
+      },
+      "id": "webhook-node-001",
+      "name": "Project Update Webhook",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 1,
+      "position": [220, 300],
+      "webhookId": "project-sync-webhook"
+    },
+    {
+      "parameters": {
+        "jsCode": "// Platform detection and validation\nconst data = $json;\nconst supportedPlatforms = ['asana', 'trello', 'jira', 'monday', 'github'];\n\nif (!data.platform || !supportedPlatforms.includes(data.platform)) {\n  throw new Error(`Unsupported platform: ${data.platform}`);\n}\n\n// Validate required fields\nconst requiredFields = ['task_id', 'title', 'status'];\nfor (const field of requiredFields) {\n  if (!data[field]) {\n    throw new Error(`Missing required field: ${field}`);\n  }\n}\n\n// Standardize data format\nconst standardizedData = {\n  source_platform: data.platform,\n  task_id: data.task_id,\n  title: data.title,\n  description: data.description || '',\n  status: data.status,\n  assignee: data.assignee || null,\n  due_date: data.due_date || null,\n  priority: data.priority || 'medium',\n  labels: data.labels || [],\n  attachments: data.attachments || [],\n  comments: data.comments || [],\n  updated_at: new Date().toISOString(),\n  sync_id: `${data.platform}_${data.task_id}_${Date.now()}`\n};\n\nreturn { json: standardizedData };"
+      },
+      "id": "validation-node-002",
+      "name": "Data Validation & Standardization",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 1,
+      "position": [440, 300]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "string": [
+            {
+              "value1": "={{ $json.source_platform }}",
+              "operation": "equal",
+              "value2": "asana"
+            }
+          ]
+        }
+      },
+      "id": "platform-switch-003",
+      "name": "Route by Platform",
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 1,
+      "position": [660, 300],
+      "parameters": {
+        "options": {
+          "rules": {
+            "rules": [
+              {
+                "conditions": {
+                  "string": [
+                    {
+                      "value1": "={{ $json.source_platform }}",
+                      "operation": "equal",
+                      "value2": "asana"
+                    }
+                  ]
+                },
+                "renameOutput": "asana"
+              },
+              {
+                "conditions": {
+                  "string": [
+                    {
+                      "value1": "={{ $json.source_platform }}",
+                      "operation": "equal",
+                      "value2": "trello"
+                    }
+                  ]
+                },
+                "renameOutput": "trello"
+              },
+              {
+                "conditions": {
+                  "string": [
+                    {
+                      "value1": "={{ $json.source_platform }}",
+                      "operation": "equal",
+                      "value2": "jira"
+                    }
+                  ]
+                },
+                "renameOutput": "jira"
+              },
+              {
+                "conditions": {
+                  "string": [
+                    {
+                      "value1": "={{ $json.source_platform }}",
+                      "operation": "equal",
+                      "value2": "monday"
+                    }
+                  ]
+                },
+                "renameOutput": "monday"
+              },
+              {
+                "conditions": {
+                  "string": [
+                    {
+                      "value1": "={{ $json.source_platform }}",
+                      "operation": "equal",
+                      "value2": "github"
+                    }
+                  ]
+                },
+                "renameOutput": "github"
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "parameters": {
+        "resource": "task",
+        "operation": "create",
+        "projectId": "={{ $json.target_project_id }}",
+        "name": "={{ $json.title }}",
+        "additionalFields": {
+          "notes": "={{ $json.description }}\\n\\nSynced from {{ $json.source_platform }} - Original ID: {{ $json.task_id }}",
+          "assignee": "={{ $json.assignee_email }}",
+          "dueOn": "={{ $json.due_date }}",
+          "customFields": {
+            "source_platform": "={{ $json.source_platform }}",
+            "source_task_id": "={{ $json.task_id }}",
+            "sync_timestamp": "={{ $json.updated_at }}"
+          }
+        }
+      },
+      "id": "asana-sync-004",
+      "name": "Sync to Asana",
+      "type": "n8n-nodes-base.asana",
+      "typeVersion": 1,
+      "position": [880, 160],
+      "credentials": {
+        "asanaApi": {
+          "id": "asana-cred",
+          "name": "Asana API"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "resource": "card",
+        "operation": "create",
+        "boardId": "={{ $json.target_board_id }}",
+        "listId": "={{ $json.target_list_id }}",
+        "name": "={{ $json.title }}",
+        "additionalFields": {
+          "description": "={{ $json.description }}\\n\\nSynced from {{ $json.source_platform }} - Original ID: {{ $json.task_id }}",
+          "dueDate": "={{ $json.due_date }}",
+          "position": "top"
+        }
+      },
+      "id": "trello-sync-005",
+      "name": "Sync to Trello",
+      "type": "n8n-nodes-base.trello",
+      "typeVersion": 1,
+      "position": [880, 240],
+      "credentials": {
+        "trelloApi": {
+          "id": "trello-cred",
+          "name": "Trello API"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "resource": "issue",
+        "operation": "create",
+        "projectKey": "={{ $json.target_project_key }}",
+        "summary": "={{ $json.title }}",
+        "issueType": {
+          "name": "Task"
+        },
+        "additionalFields": {
+          "description": "{{ $json.description }}\\n\\nSynced from {{ $json.source_platform }} - Original ID: {{ $json.task_id }}",
+          "assignee": {
+            "name": "={{ $json.assignee_username }}"
+          },
+          "duedate": "={{ $json.due_date }}",
+          "priority": {
+            "name": "{{ $json.priority }}"
+          }
+        }
+      },
+      "id": "jira-sync-006",
+      "name": "Sync to Jira",
+      "type": "n8n-nodes-base.jira",
+      "typeVersion": 1,
+      "position": [880, 320],
+      "credentials": {
+        "jiraApi": {
+          "id": "jira-cred",
+          "name": "Jira API"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "resource": "boardItem",
+        "operation": "create",
+        "boardId": "={{ $json.target_board_id }}",
+        "groupId": "={{ $json.target_group_id }}",
+        "name": "={{ $json.title }}",
+        "additionalFields": {
+          "columnValues": {
+            "status": "{{ $json.status }}",
+            "text": "{{ $json.description }}\\n\\nSynced from {{ $json.source_platform }}",
+            "date": "{{ $json.due_date }}",
+            "person": "{{ $json.assignee_id }}"
+          }
+        }
+      },
+      "id": "monday-sync-007",
+      "name": "Sync to Monday.com",
+      "type": "n8n-nodes-base.mondayCom",
+      "typeVersion": 1,
+      "position": [880, 400],
+      "credentials": {
+        "mondayComApi": {
+          "id": "monday-cred",
+          "name": "Monday.com API"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "resource": "issue",
+        "operation": "create",
+        "owner": "={{ $json.target_repo_owner }}",
+        "repository": "={{ $json.target_repo_name }}",
+        "title": "={{ $json.title }}",
+        "body": "{{ $json.description }}\\n\\nSynced from {{ $json.source_platform }} - Original ID: {{ $json.task_id }}",
+        "additionalParameters": {
+          "assignees": ["{{ $json.assignee_username }}"],
+          "labels": "{{ $json.labels.join(',') }}"
+        }
+      },
+      "id": "github-sync-008",
+      "name": "Sync to GitHub",
+      "type": "n8n-nodes-base.github",
+      "typeVersion": 1,
+      "position": [880, 480],
+      "credentials": {
+        "githubApi": {
+          "id": "github-cred",
+          "name": "GitHub API"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "// Status mapping logic\nconst data = $json;\nconst statusMappings = {\n  asana: {\n    'not_started': ['New', 'To Do', 'Backlog'],\n    'in_progress': ['In Progress', 'Working', 'Doing'],\n    'completed': ['Done', 'Completed', 'Closed'],\n    'on_hold': ['On Hold', 'Blocked', 'Waiting']\n  },\n  trello: {\n    'not_started': ['To Do'],\n    'in_progress': ['Doing'],\n    'completed': ['Done'],\n    'on_hold': ['Blocked']\n  },\n  jira: {\n    'not_started': ['Open', 'To Do', 'Backlog'],\n    'in_progress': ['In Progress', 'Development'],\n    'completed': ['Done', 'Closed', 'Resolved'],\n    'on_hold': ['Blocked', 'On Hold']\n  },\n  monday: {\n    'not_started': ['Not Started'],\n    'in_progress': ['Working on it'],\n    'completed': ['Done'],\n    'on_hold': ['Stuck']\n  },\n  github: {\n    'not_started': ['open'],\n    'in_progress': ['in progress'],\n    'completed': ['closed'],\n    'on_hold': ['blocked']\n  }\n};\n\n// Find target platforms (all except source)\nconst allPlatforms = ['asana', 'trello', 'jira', 'monday', 'github'];\nconst targetPlatforms = allPlatforms.filter(p => p !== data.source_platform);\n\n// Map status to target platforms\nconst results = [];\nfor (const targetPlatform of targetPlatforms) {\n  // Find matching status in target platform\n  let mappedStatus = null;\n  const targetMapping = statusMappings[targetPlatform];\n  \n  for (const [standardStatus, statuses] of Object.entries(statusMappings[data.source_platform])) {\n    if (statuses.includes(data.status)) {\n      mappedStatus = targetMapping[standardStatus]?.[0] || targetMapping['not_started'][0];\n      break;\n    }\n  }\n  \n  if (mappedStatus) {\n    results.push({\n      json: {\n        ...data,\n        target_platform: targetPlatform,\n        mapped_status: mappedStatus,\n        sync_direction: `${data.source_platform}_to_${targetPlatform}`\n      }\n    });\n  }\n}\n\nreturn results;"
+      },
+      "id": "status-mapping-009",
+      "name": "Status Mapping Logic",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 1,
+      "position": [1100, 300]
+    },
+    {
+      "parameters": {
+        "tableName": "project_sync_log",
+        "operation": "insert",
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "sync_id": "={{ $json.sync_id }}",
+            "source_platform": "={{ $json.source_platform }}",
+            "target_platform": "={{ $json.target_platform }}",
+            "task_id": "={{ $json.task_id }}",
+            "title": "={{ $json.title }}",
+            "status": "={{ $json.status }}",
+            "mapped_status": "={{ $json.mapped_status }}",
+            "sync_timestamp": "={{ $json.updated_at }}",
+            "success": true
+          }
+        }
+      },
+      "id": "logging-node-010",
+      "name": "Log Sync Activity",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 1,
+      "position": [1320, 300],
+      "credentials": {
+        "postgres": {
+          "id": "postgres-cred",
+          "name": "PostgreSQL"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "subject": "Project Sync Success: {{ $json.title }}",
+        "message": "Successfully synced task from {{ $json.source_platform }} to {{ $json.target_platform }}\\n\\nTask: {{ $json.title }}\\nStatus: {{ $json.status }} → {{ $json.mapped_status }}\\nSync ID: {{ $json.sync_id }}\\nTimestamp: {{ $json.updated_at }}",
+        "options": {
+          "html": false
+        }
+      },
+      "id": "notification-011",
+      "name": "Send Success Notification",
+      "type": "n8n-nodes-base.emailSend",
+      "typeVersion": 1,
+      "position": [1540, 200],
+      "credentials": {
+        "smtp": {
+          "id": "smtp-cred",
+          "name": "SMTP Email"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "// Attachment sync logic\nconst data = $json;\nconst attachments = data.attachments || [];\nconst results = [];\n\nfor (const attachment of attachments) {\n  // Download attachment from source\n  const downloadResult = {\n    json: {\n      ...data,\n      attachment_url: attachment.url,\n      attachment_name: attachment.name,\n      attachment_type: attachment.type,\n      action: 'download_attachment'\n    }\n  };\n  results.push(downloadResult);\n}\n\nreturn results.length > 0 ? results : [{ json: { ...data, no_attachments: true } }];"
+      },
+      "id": "attachment-sync-012",
+      "name": "Attachment Sync Handler",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 1,
+      "position": [1540, 400]
+    },
+    {
+      "parameters": {
+        "url": "={{ $json.attachment_url }}",
+        "options": {
+          "response": {
+            "response": {
+              "responseFormat": "file"
+            }
+          }
+        }
+      },
+      "id": "download-attachment-013",
+      "name": "Download Attachment",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 1,
+      "position": [1760, 400]
+    }
+  ],
+  "connections": {
+    "Project Update Webhook": {
+      "main": [
+        [
+          {
+            "node": "Data Validation & Standardization",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Data Validation & Standardization": {
+      "main": [
+        [
+          {
+            "node": "Route by Platform",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Route by Platform": {
+      "main": [
+        [
+          {
+            "node": "Sync to Trello",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Sync to Jira",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Sync to Monday.com",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Sync to GitHub",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Sync to Asana",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Sync to Jira",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Sync to Monday.com",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Sync to GitHub",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Sync to Asana",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Sync to Trello",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Sync to Monday.com",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Sync to GitHub",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Sync to Asana",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Sync to Trello",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Sync to Jira",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Sync to GitHub",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Sync to Asana",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Sync to Trello",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Sync to Jira",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Sync to Monday.com",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Sync to Asana": {
+      "main": [
+        [
+          {
+            "node": "Status Mapping Logic",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Sync to Trello": {
+      "main": [
+        [
+          {
+            "node": "Status Mapping Logic",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Sync to Jira": {
+      "main": [
+        [
+          {
+            "node": "Status Mapping Logic",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Sync to Monday.com": {
+      "main": [
+        [
+          {
+            "node": "Status Mapping Logic",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Sync to GitHub": {
+      "main": [
+        [
+          {
+            "node": "Status Mapping Logic",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Status Mapping Logic": {
+      "main": [
+        [
+          {
+            "node": "Log Sync Activity",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Log Sync Activity": {
+      "main": [
+        [
+          {
+            "node": "Send Success Notification",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Attachment Sync Handler",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Attachment Sync Handler": {
+      "main": [
+        [
+          {
+            "node": "Download Attachment",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "timezone": "Europe/Istanbul",
+    "saveManualExecutions": true,
+    "callerPolicy": "workflowsFromSameOwner",
+    "errorWorkflow": "error-handler-workflow"
+  },
+  "versionId": "1.0.0",
+  "meta": {
+    "templateCredsSetupCompleted": false
+  },
+  "id": "multi-platform-project-sync",
+  "tags": [
+    {
+      "id": "project-management",
+      "name": "project-management"
+    },
+    {
+      "id": "sync",
+      "name": "sync"
+    },
+    {
+      "id": "productivity",
+      "name": "productivity"
+    },
+    {
+      "id": "integration",
+      "name": "integration"
+    }
+  ]
+}

@@ -1,0 +1,30 @@
+{
+  "name": "ab-test-manager",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "ab-test-manager",
+        "options": {}
+      },
+      "id": "webhook-ab-test-manager",
+      "name": "Webhook Trigger",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 1,
+      "position": [240, 300]
+    }
+  ],
+  "connections": {},
+  "active": true,
+  "settings": {
+    "timezone": "Europe/Istanbul"
+  },
+  "versionId": "1.0.0",
+  "id": "ab-test-manager",
+  "tags": [
+    {
+      "id": "marketing",
+      "name": "marketing"
+    }
+  ]
+}

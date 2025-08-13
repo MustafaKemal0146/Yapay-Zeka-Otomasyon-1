@@ -1,0 +1,61 @@
+{
+  "name": "social-media-audit-tool",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "social-media-audit-tool",
+        "options": {}
+      },
+      "id": "webhook-social-media-audit-tool",
+      "name": "Webhook Trigger",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 1,
+      "position": [240, 300],
+      "webhookId": "social-media-audit-tool-webhook"
+    },
+    {
+      "parameters": {
+        "jsCode": "// social-media-audit-tool automation logic\nconst data = $json;\n\n// Process incoming data\nconst result = {\n  status: 'success',\n  timestamp: new Date().toISOString(),\n  data: data,\n  automation: 'social-media-audit-tool'\n};\n\nreturn { json: result };"
+      },
+      "id": "process-social-media-audit-tool",
+      "name": "Process Data",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 1,
+      "position": [460, 300]
+    }
+  ],
+  "connections": {
+    "Webhook Trigger": {
+      "main": [
+        [
+          {
+            "node": "Process Data",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "timezone": "Europe/Istanbul",
+    "saveManualExecutions": true
+  },
+  "versionId": "1.0.0",
+  "meta": {
+    "templateCredsSetupCompleted": false
+  },
+  "id": "social-media-audit-tool",
+  "tags": [
+    {
+      "id": "social-media",
+      "name": "social-media"
+    },
+    {
+      "id": "automation",
+      "name": "automation"
+    }
+  ]
+}

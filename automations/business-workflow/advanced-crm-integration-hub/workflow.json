@@ -1,0 +1,535 @@
+{
+  "name": "Advanced CRM Integration Hub",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "crm-webhook",
+        "options": {}
+      },
+      "id": "af8d3e75-9b39-4e87-bd43-abc123456789",
+      "name": "CRM Webhook Receiver",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 1,
+      "position": [
+        240,
+        300
+      ],
+      "webhookId": "crm-integration-hub"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "string": [
+            {
+              "value1": "={{ $json.source }}",
+              "operation": "equal",
+              "value2": "salesforce"
+            }
+          ]
+        }
+      },
+      "id": "bf9e4f86-ac4a-5f98-ce54-bcd234567890",
+      "name": "Is Salesforce?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 1,
+      "position": [
+        460,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "string": [
+            {
+              "value1": "={{ $json.source }}",
+              "operation": "equal",
+              "value2": "hubspot"
+            }
+          ]
+        }
+      },
+      "id": "cg0f5g97-bd5b-6g09-df65-cde345678901",
+      "name": "Is HubSpot?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 1,
+      "position": [
+        460,
+        500
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "string": [
+            {
+              "value1": "={{ $json.source }}",
+              "operation": "equal",
+              "value2": "pipedrive"
+            }
+          ]
+        }
+      },
+      "id": "dh1g6h08-ce6c-7h10-eg76-def456789012",
+      "name": "Is Pipedrive?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 1,
+      "position": [
+        460,
+        700
+      ]
+    },
+    {
+      "parameters": {
+        "authentication": "oAuth2",
+        "resource": "contact",
+        "operation": "create",
+        "additionalFields": {
+          "customFields": {
+            "customField": [
+              {
+                "fieldId": "source_crm",
+                "value": "={{ $json.source }}"
+              },
+              {
+                "fieldId": "sync_timestamp",
+                "value": "={{ new Date().toISOString() }}"
+              }
+            ]
+          }
+        },
+        "email": "={{ $json.email }}",
+        "firstName": "={{ $json.first_name }}",
+        "lastName": "={{ $json.last_name }}",
+        "company": "={{ $json.company }}"
+      },
+      "id": "ei2h7i19-df7d-8i21-fh87-efg567890123",
+      "name": "Sync to HubSpot",
+      "type": "n8n-nodes-base.hubspot",
+      "typeVersion": 1,
+      "position": [
+        680,
+        200
+      ],
+      "credentials": {
+        "hubspotOAuth2Api": {
+          "id": "1",
+          "name": "HubSpot OAuth2 API"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "authentication": "oAuth2",
+        "resource": "contact",
+        "operation": "create",
+        "firstName": "={{ $json.first_name }}",
+        "lastName": "={{ $json.last_name }}",
+        "email": "={{ $json.email }}",
+        "additionalFields": {
+          "accountId": "={{ $json.company_id }}",
+          "description": "Synced from {{ $json.source }} CRM"
+        }
+      },
+      "id": "fj3i8j20-eg8e-9j32-gi98-fgh678901234",
+      "name": "Sync to Salesforce",
+      "type": "n8n-nodes-base.salesforce",
+      "typeVersion": 1,
+      "position": [
+        680,
+        300
+      ],
+      "credentials": {
+        "salesforceOAuth2Api": {
+          "id": "2",
+          "name": "Salesforce OAuth2 API"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "resource": "person",
+        "operation": "create",
+        "name": "={{ $json.first_name }} {{ $json.last_name }}",
+        "additionalFields": {
+          "email": [
+            {
+              "value": "={{ $json.email }}",
+              "primary": true,
+              "label": "work"
+            }
+          ],
+          "phone": [
+            {
+              "value": "={{ $json.phone }}",
+              "primary": true,
+              "label": "work"
+            }
+          ],
+          "customFields": {
+            "source_system": "={{ $json.source }}",
+            "sync_date": "={{ new Date().toISOString() }}"
+          }
+        }
+      },
+      "id": "gk4j9k31-fh9f-0k43-hj09-ghi789012345",
+      "name": "Sync to Pipedrive",
+      "type": "n8n-nodes-base.pipedrive",
+      "typeVersion": 1,
+      "position": [
+        680,
+        400
+      ],
+      "credentials": {
+        "pipedriveApi": {
+          "id": "3",
+          "name": "Pipedrive API"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "// Data validation and transformation\nconst inputData = $input.all();\nconst processedData = [];\n\nfor (const item of inputData) {\n  const data = item.json;\n  \n  // Validate required fields\n  if (!data.email || !data.first_name || !data.last_name) {\n    console.log('Missing required fields:', data);\n    continue;\n  }\n  \n  // Standardize data format\n  const standardizedData = {\n    email: data.email.toLowerCase().trim(),\n    first_name: data.first_name.trim(),\n    last_name: data.last_name.trim(),\n    company: data.company || '',\n    phone: data.phone || '',\n    source: data.source || 'unknown',\n    sync_timestamp: new Date().toISOString(),\n    // Custom field mapping based on source\n    custom_fields: {\n      lead_score: data.lead_score || 0,\n      industry: data.industry || '',\n      company_size: data.company_size || '',\n      source_campaign: data.source_campaign || ''\n    }\n  };\n  \n  processedData.push({ json: standardizedData });\n}\n\nreturn processedData;"
+      },
+      "id": "hl5k0l42-gi0g-1l54-ik10-hij890123456",
+      "name": "Data Validation & Transform",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 1,
+      "position": [
+        900,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "resource": "search",
+        "operation": "contact",
+        "email": "={{ $json.email }}"
+      },
+      "id": "im6l1m53-hj1h-2m65-jl21-ikl901234567",
+      "name": "Check Duplicate in HubSpot",
+      "type": "n8n-nodes-base.hubspot",
+      "typeVersion": 1,
+      "position": [
+        1120,
+        200
+      ],
+      "credentials": {
+        "hubspotOAuth2Api": {
+          "id": "1",
+          "name": "HubSpot OAuth2 API"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "// Duplicate detection and merge logic\nconst inputData = $input.all();\nconst results = [];\n\nfor (const item of inputData) {\n  const data = item.json;\n  const existingContacts = data.results || [];\n  \n  if (existingContacts.length > 0) {\n    // Contact exists, prepare for update\n    const existingContact = existingContacts[0];\n    const mergedData = {\n      contactId: existingContact.id,\n      action: 'update',\n      data: {\n        // Merge logic: keep existing data, update with new non-empty values\n        firstName: data.first_name || existingContact.properties.firstname,\n        lastName: data.last_name || existingContact.properties.lastname,\n        email: data.email,\n        company: data.company || existingContact.properties.company,\n        phone: data.phone || existingContact.properties.phone,\n        lastUpdated: new Date().toISOString(),\n        sourceSystem: data.source\n      }\n    };\n    results.push({ json: mergedData });\n  } else {\n    // New contact, prepare for creation\n    const newContactData = {\n      action: 'create',\n      data: {\n        firstName: data.first_name,\n        lastName: data.last_name,\n        email: data.email,\n        company: data.company,\n        phone: data.phone,\n        createdDate: new Date().toISOString(),\n        sourceSystem: data.source\n      }\n    };\n    results.push({ json: newContactData });\n  }\n}\n\nreturn results;"
+      },
+      "id": "jn7m2n64-ik2i-3n76-km32-jkl012345678",
+      "name": "Duplicate Detection & Merge",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 1,
+      "position": [
+        1340,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "string": [
+            {
+              "value1": "={{ $json.action }}",
+              "operation": "equal",
+              "value2": "create"
+            }
+          ]
+        }
+      },
+      "id": "ko8n3o75-jl3j-4o87-ln43-klm123456789",
+      "name": "Is New Contact?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 1,
+      "position": [
+        1560,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "url": "={{ $json.webhook_url }}",
+        "options": {
+          "headers": {
+            "Authorization": "Bearer {{ $json.api_key }}",
+            "Content-Type": "application/json"
+          }
+        },
+        "body": {
+          "event": "contact_synced",
+          "contact_id": "={{ $json.contactId }}",
+          "source_system": "={{ $json.sourceSystem }}",
+          "action": "={{ $json.action }}",
+          "timestamp": "={{ new Date().toISOString() }}"
+        }
+      },
+      "id": "lp9o4p86-km4k-5p98-mo54-lmn234567890",
+      "name": "Send Sync Notification",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 1,
+      "position": [
+        1780,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "tableName": "crm_sync_log",
+        "operation": "insert",
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "contact_email": "={{ $json.data.email }}",
+            "source_system": "={{ $json.data.sourceSystem }}",
+            "action_taken": "={{ $json.action }}",
+            "sync_timestamp": "={{ new Date().toISOString() }}",
+            "contact_id": "={{ $json.contactId || 'new' }}",
+            "status": "success"
+          }
+        }
+      },
+      "id": "mq0p5q97-ln5l-6q09-np65-mno345678901",
+      "name": "Log to Database",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 1,
+      "position": [
+        2000,
+        300
+      ],
+      "credentials": {
+        "postgres": {
+          "id": "4",
+          "name": "PostgreSQL"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "subject": "CRM Sync Alert: {{ $json.error_type }}",
+        "message": "An error occurred during CRM synchronization:\n\nError: {{ $json.error_message }}\nContact: {{ $json.contact_email }}\nSource: {{ $json.source_system }}\nTimestamp: {{ $json.timestamp }}\n\nPlease check the logs for more details.",
+        "options": {
+          "html": false
+        }
+      },
+      "id": "nr1q6r08-mo6m-7r10-oq76-nop456789012",
+      "name": "Send Error Alert",
+      "type": "n8n-nodes-base.emailSend",
+      "typeVersion": 1,
+      "position": [
+        2000,
+        500
+      ],
+      "credentials": {
+        "smtp": {
+          "id": "5",
+          "name": "SMTP Email"
+        }
+      }
+    }
+  ],
+  "connections": {
+    "CRM Webhook Receiver": {
+      "main": [
+        [
+          {
+            "node": "Is Salesforce?",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Is HubSpot?",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Is Pipedrive?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Is Salesforce?": {
+      "main": [
+        [
+          {
+            "node": "Sync to HubSpot",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Sync to Pipedrive",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Is HubSpot?": {
+      "main": [
+        [
+          {
+            "node": "Sync to Salesforce",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Sync to Pipedrive",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Is Pipedrive?": {
+      "main": [
+        [
+          {
+            "node": "Sync to HubSpot",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Sync to Salesforce",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Sync to HubSpot": {
+      "main": [
+        [
+          {
+            "node": "Data Validation & Transform",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Sync to Salesforce": {
+      "main": [
+        [
+          {
+            "node": "Data Validation & Transform",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Sync to Pipedrive": {
+      "main": [
+        [
+          {
+            "node": "Data Validation & Transform",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Data Validation & Transform": {
+      "main": [
+        [
+          {
+            "node": "Check Duplicate in HubSpot",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Check Duplicate in HubSpot": {
+      "main": [
+        [
+          {
+            "node": "Duplicate Detection & Merge",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Duplicate Detection & Merge": {
+      "main": [
+        [
+          {
+            "node": "Is New Contact?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Is New Contact?": {
+      "main": [
+        [
+          {
+            "node": "Send Sync Notification",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Send Sync Notification",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Send Sync Notification": {
+      "main": [
+        [
+          {
+            "node": "Log to Database",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "timezone": "Europe/Istanbul",
+    "saveManualExecutions": true,
+    "callerPolicy": "workflowsFromSameOwner"
+  },
+  "versionId": "1.0.0",
+  "meta": {
+    "templateCredsSetupCompleted": false
+  },
+  "id": "advanced-crm-integration-hub",
+  "tags": [
+    {
+      "id": "business",
+      "name": "business"
+    },
+    {
+      "id": "crm",
+      "name": "crm"
+    },
+    {
+      "id": "integration",
+      "name": "integration"
+    },
+    {
+      "id": "automation",
+      "name": "automation"
+    }
+  ]
+}

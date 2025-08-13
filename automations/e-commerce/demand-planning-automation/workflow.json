@@ -1,0 +1,61 @@
+{
+  "name": "demand-planning-automation",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "demand-planning-automation",
+        "options": {}
+      },
+      "id": "webhook-demand-planning-automation",
+      "name": "Webhook Trigger",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 1,
+      "position": [240, 300],
+      "webhookId": "demand-planning-automation-webhook"
+    },
+    {
+      "parameters": {
+        "jsCode": "// demand-planning-automation automation logic\nconst data = $json;\n\n// Process incoming data\nconst result = {\n  status: 'success',\n  timestamp: new Date().toISOString(),\n  data: data,\n  automation: 'demand-planning-automation'\n};\n\nreturn { json: result };"
+      },
+      "id": "process-demand-planning-automation",
+      "name": "Process Data",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 1,
+      "position": [460, 300]
+    }
+  ],
+  "connections": {
+    "Webhook Trigger": {
+      "main": [
+        [
+          {
+            "node": "Process Data",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "timezone": "Europe/Istanbul",
+    "saveManualExecutions": true
+  },
+  "versionId": "1.0.0",
+  "meta": {
+    "templateCredsSetupCompleted": false
+  },
+  "id": "demand-planning-automation",
+  "tags": [
+    {
+      "id": "e-commerce",
+      "name": "e-commerce"
+    },
+    {
+      "id": "automation",
+      "name": "automation"
+    }
+  ]
+}

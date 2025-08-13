@@ -1,0 +1,61 @@
+{
+  "name": "customer-service-ticketing",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "customer-service-ticketing",
+        "options": {}
+      },
+      "id": "webhook-customer-service-ticketing",
+      "name": "Webhook Trigger",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 1,
+      "position": [240, 300],
+      "webhookId": "customer-service-ticketing-webhook"
+    },
+    {
+      "parameters": {
+        "jsCode": "// customer-service-ticketing automation logic\nconst data = $json;\n\n// Process incoming data\nconst result = {\n  status: 'success',\n  timestamp: new Date().toISOString(),\n  data: data,\n  automation: 'customer-service-ticketing'\n};\n\nreturn { json: result };"
+      },
+      "id": "process-customer-service-ticketing",
+      "name": "Process Data",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 1,
+      "position": [460, 300]
+    }
+  ],
+  "connections": {
+    "Webhook Trigger": {
+      "main": [
+        [
+          {
+            "node": "Process Data",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "timezone": "Europe/Istanbul",
+    "saveManualExecutions": true
+  },
+  "versionId": "1.0.0",
+  "meta": {
+    "templateCredsSetupCompleted": false
+  },
+  "id": "customer-service-ticketing",
+  "tags": [
+    {
+      "id": "e-commerce",
+      "name": "e-commerce"
+    },
+    {
+      "id": "automation",
+      "name": "automation"
+    }
+  ]
+}

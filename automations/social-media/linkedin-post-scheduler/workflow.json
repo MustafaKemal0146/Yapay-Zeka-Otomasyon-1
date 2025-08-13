@@ -1,0 +1,488 @@
+{
+  "name": "LinkedIn Post Scheduler with AI Content",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "linkedin-scheduler",
+        "options": {}
+      },
+      "id": "4c6d4e0a-4d9f-4e6e-9b7f-2f3c5a1b8d9e",
+      "name": "Webhook",
+      "type": "n8n-nodes-base.webhook",
+      "position": [240, 300],
+      "webhookId": "linkedin-scheduler-webhook"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict"
+          },
+          "conditions": [
+            {
+              "id": "validation-check",
+              "leftValue": "={{ $json.topic }}",
+              "rightValue": "",
+              "operator": {
+                "type": "string",
+                "operation": "isNotEmpty"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "validation-node",
+      "name": "Validate Input",
+      "type": "n8n-nodes-base.if",
+      "position": [460, 300]
+    },
+    {
+      "parameters": {
+        "model": "gpt-4",
+        "messages": {
+          "messageValues": [
+            {
+              "role": "system",
+              "message": "You are a professional LinkedIn content creator. Create engaging, professional posts that drive meaningful engagement and establish thought leadership."
+            },
+            {
+              "role": "user", 
+              "message": "Create a professional LinkedIn post about {{ $json.topic }} with the following requirements:\n- Tone: {{ $json.tone || 'professional' }}\n- Length: 150-300 words\n- Include a compelling hook in the first line\n- Add relevant industry insights\n- End with a thought-provoking question or call-to-action\n- Format for LinkedIn's algorithm optimization\n- Make it authentic and valuable to readers"
+            }
+          ]
+        },
+        "options": {
+          "temperature": 0.7,
+          "maxTokens": 500
+        }
+      },
+      "id": "openai-content-generator",
+      "name": "Generate AI Content",
+      "type": "n8n-nodes-base.openAi",
+      "position": [680, 200],
+      "credentials": {
+        "openAiApi": {
+          "id": "openai-credentials",
+          "name": "OpenAI API"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "model": "gpt-3.5-turbo",
+        "messages": {
+          "messageValues": [
+            {
+              "role": "user",
+              "message": "Generate 3-5 relevant LinkedIn hashtags for a post about {{ $json.topic }}. Return only hashtags separated by spaces, no additional text. Focus on: industry-specific tags, trending topics, and engagement-driving hashtags. Example format: #AI #Innovation #Technology #FutureTrends #MachineLearning"
+            }
+          ]
+        },
+        "options": {
+          "temperature": 0.3,
+          "maxTokens": 100
+        }
+      },
+      "id": "hashtag-generator",
+      "name": "Generate Hashtags",
+      "type": "n8n-nodes-base.openAi",
+      "position": [680, 400],
+      "credentials": {
+        "openAiApi": {
+          "id": "openai-credentials",
+          "name": "OpenAI API"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "content-merge",
+              "name": "final_content",
+              "value": "={{ $('Generate AI Content').item.json.choices[0].message.content }}\n\n{{ $json.include_hashtags ? $('Generate Hashtags').item.json.choices[0].message.content : '' }}",
+              "type": "string"
+            },
+            {
+              "id": "schedule-time",
+              "name": "schedule_time",
+              "value": "={{ $json.schedule_time || new Date().toISOString() }}",
+              "type": "string"
+            },
+            {
+              "id": "image-url",
+              "name": "image_url", 
+              "value": "={{ $json.image_url || '' }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "content-formatter",
+      "name": "Format Content",
+      "type": "n8n-nodes-base.set",
+      "position": [900, 300]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict"
+          },
+          "conditions": [
+            {
+              "id": "schedule-check",
+              "leftValue": "={{ new Date($json.schedule_time) }}",
+              "rightValue": "={{ new Date() }}",
+              "operator": {
+                "type": "dateTime",
+                "operation": "after"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "schedule-checker",
+      "name": "Check Schedule",
+      "type": "n8n-nodes-base.if",
+      "position": [1120, 300]
+    },
+    {
+      "parameters": {
+        "amount": "={{ Math.max(0, new Date($json.schedule_time).getTime() - new Date().getTime()) }}",
+        "unit": "ms"
+      },
+      "id": "schedule-wait",
+      "name": "Wait Until Scheduled Time", 
+      "type": "n8n-nodes-base.wait",
+      "position": [1340, 200]
+    },
+    {
+      "parameters": {
+        "resource": "post",
+        "operation": "create",
+        "text": "={{ $json.final_content }}",
+        "additionalFields": {
+          "visibility": "PUBLIC"
+        }
+      },
+      "id": "linkedin-post",
+      "name": "Post to LinkedIn",
+      "type": "n8n-nodes-base.linkedIn",
+      "position": [1560, 200],
+      "credentials": {
+        "linkedInOAuth2Api": {
+          "id": "linkedin-oauth2",
+          "name": "LinkedIn OAuth2 API"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "resource": "post",
+        "operation": "create",
+        "text": "={{ $json.final_content }}",
+        "additionalFields": {
+          "visibility": "PUBLIC"
+        }
+      },
+      "id": "immediate-post",
+      "name": "Post Immediately",
+      "type": "n8n-nodes-base.linkedIn", 
+      "position": [1340, 400],
+      "credentials": {
+        "linkedInOAuth2Api": {
+          "id": "linkedin-oauth2",
+          "name": "LinkedIn OAuth2 API"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "success-data",
+              "name": "status",
+              "value": "success",
+              "type": "string"
+            },
+            {
+              "id": "post-id",
+              "name": "post_id",
+              "value": "={{ $json.id }}",
+              "type": "string"
+            },
+            {
+              "id": "posted-at",
+              "name": "posted_at",
+              "value": "={{ new Date().toISOString() }}",
+              "type": "string"
+            },
+            {
+              "id": "content-preview",
+              "name": "content",
+              "value": "={{ $('Format Content').item.json.final_content.substring(0, 100) }}...",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "success-response",
+      "name": "Success Response",
+      "type": "n8n-nodes-base.set",
+      "position": [1780, 300]
+    },
+    {
+      "parameters": {
+        "url": "={{ $json.slack_webhook_url || $vars.SLACK_WEBHOOK_URL }}",
+        "sendBody": true,
+        "bodyParameters": {
+          "parameters": [
+            {
+              "name": "text",
+              "value": "✅ LinkedIn post scheduled successfully!\n📝 Content: {{ $('Format Content').item.json.final_content.substring(0, 100) }}...\n🕐 Posted at: {{ $json.posted_at }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "slack-notification",
+      "name": "Send Success Notification",
+      "type": "n8n-nodes-base.httpRequest",
+      "position": [2000, 300]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "error-status",
+              "name": "status",
+              "value": "error",
+              "type": "string"
+            },
+            {
+              "id": "error-message",
+              "name": "error",
+              "value": "{{ $json.error?.message || 'Unknown error occurred' }}",
+              "type": "string"
+            },
+            {
+              "id": "timestamp",
+              "name": "timestamp",
+              "value": "={{ new Date().toISOString() }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "error-handler",
+      "name": "Error Handler",
+      "type": "n8n-nodes-base.set",
+      "position": [1340, 600],
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "url": "={{ $json.slack_webhook_url || $vars.SLACK_WEBHOOK_URL }}",
+        "sendBody": true,
+        "bodyParameters": {
+          "parameters": [
+            {
+              "name": "text",
+              "value": "❌ LinkedIn post failed!\n🔴 Error: {{ $json.error }}\n🕐 Time: {{ $json.timestamp }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "error-notification",
+      "name": "Send Error Notification",
+      "type": "n8n-nodes-base.httpRequest",
+      "position": [1560, 600]
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Webhook": {
+      "main": [
+        [
+          {
+            "node": "Validate Input",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Validate Input": {
+      "main": [
+        [
+          {
+            "node": "Generate AI Content",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Generate Hashtags",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Generate AI Content": {
+      "main": [
+        [
+          {
+            "node": "Format Content",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Generate Hashtags": {
+      "main": [
+        [
+          {
+            "node": "Format Content",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Format Content": {
+      "main": [
+        [
+          {
+            "node": "Check Schedule",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Check Schedule": {
+      "main": [
+        [
+          {
+            "node": "Wait Until Scheduled Time",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Post Immediately",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Wait Until Scheduled Time": {
+      "main": [
+        [
+          {
+            "node": "Post to LinkedIn",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Post to LinkedIn": {
+      "main": [
+        [
+          {
+            "node": "Success Response",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Post Immediately": {
+      "main": [
+        [
+          {
+            "node": "Success Response",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Success Response": {
+      "main": [
+        [
+          {
+            "node": "Send Success Notification",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Error Handler": {
+      "main": [
+        [
+          {
+            "node": "Send Error Notification",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "saveManualExecutions": true,
+    "callerPolicy": "workflowsFromSameOwner",
+    "errorWorkflow": "error-handler"
+  },
+  "versionId": "1.0.0",
+  "meta": {
+    "templateCredsSetupCompleted": false,
+    "instanceId": "linkedin-scheduler-v1"
+  },
+  "id": "linkedin-post-scheduler",
+  "tags": [
+    {
+      "createdAt": "2024-01-01T00:00:00.000Z",
+      "updatedAt": "2024-01-01T00:00:00.000Z",
+      "id": "social-media",
+      "name": "Social Media"
+    },
+    {
+      "createdAt": "2024-01-01T00:00:00.000Z", 
+      "updatedAt": "2024-01-01T00:00:00.000Z",
+      "id": "ai-content",
+      "name": "AI Content"
+    },
+    {
+      "createdAt": "2024-01-01T00:00:00.000Z",
+      "updatedAt": "2024-01-01T00:00:00.000Z", 
+      "id": "linkedin",
+      "name": "LinkedIn"
+    }
+  ]
+}

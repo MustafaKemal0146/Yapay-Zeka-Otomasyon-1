@@ -1,0 +1,61 @@
+{
+  "name": "user-generated-content-curation",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "user-generated-content-curation",
+        "options": {}
+      },
+      "id": "webhook-user-generated-content-curation",
+      "name": "Webhook Trigger",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 1,
+      "position": [240, 300],
+      "webhookId": "user-generated-content-curation-webhook"
+    },
+    {
+      "parameters": {
+        "jsCode": "// user-generated-content-curation automation logic\nconst data = $json;\n\n// Process incoming data\nconst result = {\n  status: 'success',\n  timestamp: new Date().toISOString(),\n  data: data,\n  automation: 'user-generated-content-curation'\n};\n\nreturn { json: result };"
+      },
+      "id": "process-user-generated-content-curation",
+      "name": "Process Data",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 1,
+      "position": [460, 300]
+    }
+  ],
+  "connections": {
+    "Webhook Trigger": {
+      "main": [
+        [
+          {
+            "node": "Process Data",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "timezone": "Europe/Istanbul",
+    "saveManualExecutions": true
+  },
+  "versionId": "1.0.0",
+  "meta": {
+    "templateCredsSetupCompleted": false
+  },
+  "id": "user-generated-content-curation",
+  "tags": [
+    {
+      "id": "social-media",
+      "name": "social-media"
+    },
+    {
+      "id": "automation",
+      "name": "automation"
+    }
+  ]
+}

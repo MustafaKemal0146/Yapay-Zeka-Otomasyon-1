@@ -1,0 +1,61 @@
+{
+  "name": "teams-notification-system",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "teams-notification-system",
+        "options": {}
+      },
+      "id": "webhook-teams-notification-system",
+      "name": "Webhook Trigger",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 1,
+      "position": [240, 300],
+      "webhookId": "teams-notification-system-webhook"
+    },
+    {
+      "parameters": {
+        "jsCode": "// teams-notification-system automation logic\nconst data = $json;\n\n// Process incoming data\nconst result = {\n  status: 'success',\n  timestamp: new Date().toISOString(),\n  data: data,\n  automation: 'teams-notification-system'\n};\n\nreturn { json: result };"
+      },
+      "id": "process-teams-notification-system",
+      "name": "Process Data",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 1,
+      "position": [460, 300]
+    }
+  ],
+  "connections": {
+    "Webhook Trigger": {
+      "main": [
+        [
+          {
+            "node": "Process Data",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "timezone": "Europe/Istanbul",
+    "saveManualExecutions": true
+  },
+  "versionId": "1.0.0",
+  "meta": {
+    "templateCredsSetupCompleted": false
+  },
+  "id": "teams-notification-system",
+  "tags": [
+    {
+      "id": "communication",
+      "name": "communication"
+    },
+    {
+      "id": "automation",
+      "name": "automation"
+    }
+  ]
+}
